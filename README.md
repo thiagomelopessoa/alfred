@@ -4,8 +4,7 @@ Painel web com um assistente de voz que **ouve, pensa e responde em voz alta**. 
 
 O visual é uma central de comando escura, e o "rosto" do assistente é uma esfera de partículas em 3D, desenhada em tempo real no canvas, que reage quando ele está ouvindo, pensando ou falando.
 
-<!-- Coloque aqui um print ou GIF do painel funcionando -->
-<!-- ![Painel Alfred](./preview.gif) -->
+![Painel Alfred](./preview.gif)
 
 ---
 
