@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Alfred</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <!-- Topo: relógio e clima -->
+  <header class="topo">
+    <div class="card relogio">
+      <span id="hora">--:--</span>
+      <small id="data">carregando...</small>
+    </div>
+    <div class="card clima">
+      <span id="temp">--°C</span>
+      <small id="cond">buscando clima...</small>
+    </div>
+  </header>
+
+  <!-- Centro: o rosto do assistente -->
+  <main class="centro">
+    <canvas id="rosto"></canvas>
+    <p id="status">OCIOSO</p>
+    <button id="mic" title="Clique ou segure ESPAÇO para falar">🎙 FALAR</button>
+  </main>
+
+  <!-- Lado esquerdo: lembretes e foco -->
+  <aside class="card lateral esquerda">
+    <h2>LEMBRETES</h2>
+    <ul id="notas"></ul>
+    <h2>MODO FOCO</h2>
+    <p id="timer">25:00</p>
+  </aside>
+
+  <!-- Lado direito: terminal de log -->
+  <aside class="card lateral direita">
+    <h2>TERMINAL</h2>
+    <div id="log"></div>
+  </aside>
+
+  <script src="rosto.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

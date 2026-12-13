@@ -1,0 +1,128 @@
+:root {
+  --fundo: #000000;
+  --painel: rgba(12, 12, 12, 0.85);
+  --borda: rgba(255, 255, 255, 0.12);
+  --destaque: #e6e6e6;
+  --texto: #8a8a8a;
+  --alerta: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: 'JetBrains Mono', monospace;
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  grid-template-rows: auto 1fr;
+  gap: 20px;
+  padding: 20px;
+}
+
+/* Vinheta escura nas bordas da tela */
+body::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background: radial-gradient(ellipse at center, transparent 35%, #000 90%);
+}
+
+/* Grade de fundo estilo "central de comando" */
+.grid-bg {
+  position: fixed; inset: 0; z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.card {
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+}
+
+h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  color: var(--destaque);
+  margin: 8px 0 12px;
+}
+
+.topo {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+}
+
+.relogio, .clima { display: flex; flex-direction: column; min-width: 200px; }
+.clima { text-align: right; }
+
+#hora, #temp {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.2rem;
+  color: var(--destaque);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.25);
+}
+
+.centro {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#rosto { width: min(480px, 90%); aspect-ratio: 1; }
+
+#status {
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 6px;
+  margin: 12px 0;
+  color: var(--destaque);
+}
+
+#mic {
+  font-family: 'Orbitron', sans-serif;
+  background: transparent;
+  color: var(--destaque);
+  border: 1px solid var(--destaque);
+  padding: 10px 28px;
+  border-radius: 30px;
+  cursor: pointer;
+  letter-spacing: 2px;
+  transition: 0.2s;
+}
+#mic:hover, #mic.ativo {
+  background: var(--destaque);
+  color: var(--fundo);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.3);
+}
+
+.lateral { overflow-y: auto; }
+.esquerda { grid-column: 1; grid-row: 2; }
+.direita  { grid-column: 3; grid-row: 2; }
+
+#notas { list-style: none; font-size: 0.85rem; }
+#notas li { padding: 6px 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.08); }
+#notas li::before { content: '› '; color: var(--destaque); }
+
+#timer {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2rem;
+  text-align: center;
+}
+
+#log { font-size: 0.8rem; line-height: 1.6; }
+#log .alfred { color: var(--destaque); }
+#log .user { color: #5c5c5c; }
+#log .erro { color: var(--alerta); text-decoration: underline; }
+
+@media (max-width: 1000px) {
+  body { grid-template-columns: 1fr; height: auto; overflow: auto; }
+  .centro, .esquerda, .direita { grid-column: 1; grid-row: auto; }
+}
