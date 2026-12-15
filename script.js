@@ -1,5 +1,5 @@
 /* =====================================================
-   PAINEL ALFRED: relógio, clima, voz e comandos
+   PAINEL MISTER CROW: relógio, clima, voz e comandos
    ===================================================== */
 
 // Cidade padrão caso o navegador não libere a localização
@@ -48,7 +48,7 @@ navigator.geolocation?.getCurrentPosition(
 function log(texto, tipo = 'alfred') {
   const linha = document.createElement('div');
   linha.className = tipo;
-  const prefixo = tipo === 'user' ? '> você:' : tipo === 'erro' ? '! erro:' : '> alfred:';
+  const prefixo = tipo === 'user' ? '> você:' : tipo === 'erro' ? '! erro:' : '> mister crow:';
   linha.textContent = `${prefixo} ${texto}`;
   const caixa = document.getElementById('log');
   caixa.appendChild(linha);
@@ -59,6 +59,86 @@ function log(texto, tipo = 'alfred') {
 const SERVIDOR_VOZ = 'http://127.0.0.1:5000/falar';
 let audioAtual = null;
 
+// ====== EFEITOS MACABROS NA VOZ ======
+const CONFIG_VOZ = {
+  efeitos: true,       // false = voz limpa, sem efeitos
+  eco: 0.35,           // reverberação de "caverna" (0 a 1)
+  duracaoEco: 2.5,     // quanto tempo o eco demora para sumir (segundos)
+  distorcao: 12,       // aspereza da voz (0 = nenhuma, 50 = muito rouca)
+  tremor: 0.25,        // tremor metálico na voz (0 a 1)
+  velocidadeTremor: 30, // velocidade do tremor (Hz)
+  graves: 4,           // reforço nos graves (em dB)
+};
+// =====================================
+
+let audioCtx = null;
+let entradaEfeitos = null;
+
+// Monta uma vez a cadeia de efeitos: distorção → graves → tremor → (voz + eco)
+function criarEfeitos() {
+  audioCtx = new AudioContext();
+  const ctxA = audioCtx;
+
+  const distorcao = ctxA.createWaveShaper();
+  const k = CONFIG_VOZ.distorcao;
+  const curva = new Float32Array(1024);
+  for (let i = 0; i < curva.length; i++) {
+    const x = (i / (curva.length - 1)) * 2 - 1;
+    curva[i] = ((1 + k) * x) / (1 + k * Math.abs(x));
+  }
+  distorcao.curve = curva;
+  distorcao.oversample = '4x';
+
+  const graves = ctxA.createBiquadFilter();
+  graves.type = 'lowshelf';
+  graves.frequency.value = 200;
+  graves.gain.value = CONFIG_VOZ.graves;
+
+  // tremor: o volume oscila rápido, dando um tom metálico de "possuído"
+  const tremor = ctxA.createGain();
+  tremor.gain.value = 1 - CONFIG_VOZ.tremor / 2;
+  const oscilador = ctxA.createOscillator();
+  oscilador.frequency.value = CONFIG_VOZ.velocidadeTremor;
+  const profundidade = ctxA.createGain();
+  profundidade.gain.value = CONFIG_VOZ.tremor / 2;
+  oscilador.connect(profundidade).connect(tremor.gain);
+  oscilador.start();
+
+  // eco: resposta de sala feita com ruído que vai sumindo
+  const eco = ctxA.createConvolver();
+  const tam = Math.floor(ctxA.sampleRate * CONFIG_VOZ.duracaoEco);
+  const impulso = ctxA.createBuffer(2, tam, ctxA.sampleRate);
+  for (let canal = 0; canal < 2; canal++) {
+    const d = impulso.getChannelData(canal);
+    for (let i = 0; i < tam; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / tam, 3);
+  }
+  eco.buffer = impulso;
+  const volumeEco = ctxA.createGain();
+  volumeEco.gain.value = CONFIG_VOZ.eco;
+
+  // a distorção aumenta o volume; compensa um pouco
+  const saida = ctxA.createGain();
+  saida.gain.value = 0.8;
+
+  distorcao.connect(graves).connect(tremor);
+  tremor.connect(saida);
+  tremor.connect(eco).connect(volumeEco).connect(saida);
+  saida.connect(ctxA.destination);
+  entradaEfeitos = distorcao;
+}
+
+// Passa o áudio pelos efeitos (se der errado, toca a voz limpa)
+function aplicarEfeitos(audio) {
+  if (!CONFIG_VOZ.efeitos) return;
+  try {
+    if (!audioCtx) criarEfeitos();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    audioCtx.createMediaElementSource(audio).connect(entradaEfeitos);
+  } catch (erro) {
+    log('efeitos de voz desligados: ' + erro.message, 'erro');
+  }
+}
+
 async function falar(texto) {
   log(texto);
   if (audioAtual) audioAtual.pause();
@@ -67,6 +147,7 @@ async function falar(texto) {
     if (!resposta.ok) throw new Error();
     const url = URL.createObjectURL(await resposta.blob());
     audioAtual = new Audio(url);
+    aplicarEfeitos(audioAtual);
     audioAtual.onplay = () => definirEstado('falando');
     audioAtual.onended = () => {
       definirEstado('ocioso');
@@ -83,7 +164,8 @@ async function falar(texto) {
 function falarNavegador(texto) {
   const fala = new SpeechSynthesisUtterance(texto);
   fala.lang = 'pt-BR';
-  fala.pitch = 0.7;
+  fala.pitch = 0.3; // bem grave
+  fala.rate = 0.85; // mais lento
   fala.onstart = () => definirEstado('falando');
   fala.onend = () => definirEstado('ocioso');
   speechSynthesis.speak(fala);
@@ -115,7 +197,7 @@ const OLLAMA_URL = 'http://localhost:11434/api/chat';
 const MODELO_IA = 'qwen3.5:4b';
 const MAX_FRASES = 3;          // corta a resposta depois de 3 frases
 const PERSONALIDADE =
-  'Você é o Alfred, assistente pessoal de voz do Thiago Melo. ' +
+  'Você é o Mister Crow, assistente pessoal de voz do Thiago Melo. ' +
   'Responda SEMPRE em português do Brasil, em 1 ou 2 frases curtas e diretas. ' +
   'Responda só o que foi perguntado, sem divagar. ' +
   'Sem listas, sem emojis e sem markdown: sua resposta será falada em voz alta. ' +
@@ -313,20 +395,19 @@ function executarComando(texto) {
   log(texto, 'user');
 
   // --- conversa ---
-  if (/^(oi|olá|ola|e aí|eai|fala)/.test(t)) {
-    return falar(sorteio(['Estou aqui.', 'Às ordens.', 'Pode falar, estou ouvindo.']));
-  }
-  if (t.includes('bom dia') || t.includes('boa tarde') || t.includes('boa noite')) {
-    const h = new Date().getHours();
-    const real = h < 12 ? 'bom dia' : h < 18 ? 'boa tarde' : 'boa noite';
-    const extra = h >= 0 && h < 5 ? ' Já passou da hora de dormir, não acha?' : '';
-    return falar(`${real[0].toUpperCase() + real.slice(1)}.${extra}`);
+  // cumprimento: repete o que você disse e se coloca à disposição
+  const cumprimento =
+    t.match(/bom dia|boa tarde|boa noite|boa madrugada/) ||
+    t.match(/^(oi+e?|olá|ola|e aí|eai|eae|fala|salve|opa|hey)(?=$|[\s,.!?])/);
+  if (cumprimento) {
+    const dito = cumprimento[0];
+    return falar(`${dito[0].toUpperCase() + dito.slice(1)}. Como posso ajudar, meu senhor?`);
   }
   if (t.includes('quem sou eu')) {
     return falar('Você é Thiago Melo.');
   }
   if (t.includes('quem é você') || t.includes('seu nome')) {
-    return falar('Sou o Alfred. Cuido do seu painel, das suas pesquisas e dos seus lembretes.');
+    return falar('Sou o Mister Crow. Cuido do seu painel, das suas pesquisas e dos seus lembretes.');
   }
   if (t.includes('o que você faz') || t.includes('o que você sabe') || t.includes('ajuda') || t.includes('comandos')) {
     return falar('Posso dizer hora, data e clima, pesquisar, abrir sites, tocar música, anotar lembretes, ' +

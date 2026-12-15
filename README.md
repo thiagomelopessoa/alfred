@@ -1,10 +1,10 @@
-# 🎙️ Alfred: Assistente Pessoal por Voz
+# 🎙️ Mister Crow: Assistente Pessoal por Voz
 
 Painel web com um assistente de voz que **ouve, pensa e responde em voz alta**. Ele roda direto no seu computador, com **IA local (Ollama)**, voz neural em português e busca na internet.
 
 O visual é uma central de comando escura, e o "rosto" do assistente é uma esfera de partículas em 3D, desenhada em tempo real no canvas, que reage quando ele está ouvindo, pensando ou falando.
 
-![Painel Alfred](./preview.gif)
+![Painel Mister Crow](./preview.gif)
 
 ---
 
@@ -56,7 +56,7 @@ O visual é uma central de comando escura, e o "rosto" do assistente é uma esfe
               Edge TTS transforma em voz (servidor Python)
                         │
                         ▼
-                 Alfred responde 🔊
+                 Mister Crow responde 🔊
 ```
 
 ---
@@ -101,7 +101,7 @@ No VS Code, clique com o botão direito no `index.html` → **Open with Live Ser
 
 ## 💬 Exemplos de comandos
 
-| Fale... | O Alfred... |
+| Fale... | O Mister Crow... |
 |---|---|
 | "Que horas são?" | diz a hora |
 | "Como está o tempo?" | diz a temperatura e o clima |
@@ -153,7 +153,7 @@ alfred/
 
 ## 🗺️ Próximos passos
 
-- [ ] Ativação por palavra-chave ("Alfred...")
+- [ ] Ativação por palavra-chave ("Mister Crow...")
 - [ ] Integração com a API do Spotify (tocar, pausar e mostrar a música atual)
 - [ ] Versão desktop, que abre programas do computador por comando de voz
 - [ ] Rotinas personalizadas (ex: "hora de programar" abre todas as ferramentas de uma vez)

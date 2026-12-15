@@ -1,5 +1,5 @@
 """
-Servidor de voz do Alfred (Edge TTS)
+Servidor de voz do Mister Crow (Edge TTS)
 Rode com:  py servidor.py
 Deixe o terminal aberto enquanto usa o painel.
 """
@@ -16,8 +16,8 @@ CORS(app)  # deixa o painel (Live Server) acessar este servidor
 
 # ====== CONFIGURAÇÃO DA VOZ ======
 VOZ = "pt-BR-AntonioNeural"
-TOM = "-25Hz"
-VELOCIDADE = "+5%"
+TOM = "-45Hz"         # mais negativo = mais grave e sombrio
+VELOCIDADE = "-12%"   # mais lento = mais macabro
 # =================================
 
 
@@ -87,5 +87,5 @@ def abrir_spotify():
 
 
 if __name__ == "__main__":
-    print("Servidor de voz do Alfred rodando em http://127.0.0.1:5000")
+    print("Servidor de voz do Mister Crow rodando em http://127.0.0.1:5000")
     app.run(port=5000)
